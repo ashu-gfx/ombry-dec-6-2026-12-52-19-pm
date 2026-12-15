@@ -1,0 +1,6 @@
+{
+  "name": "OMBRY",
+  "description": "OMBRY is a photographer's portfolio of night portraits in the rain, hung as prints on a ring you can turn, tilt and open.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

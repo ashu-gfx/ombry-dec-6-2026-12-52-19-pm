@@ -1,0 +1,694 @@
+@import "tailwindcss";
+
+:root {
+  --page: #fcf7fc;
+  --ink: #4a1448;
+  --muted: #8a6689;
+  --rail-dot: #dccedc;
+  --paper-border: #f5f2f6;
+}
+
+:root[data-theme="dark"] {
+  --page: #4a1448;
+  --ink: #fcf7fc;
+  --muted: #a78aa6;
+  --rail-dot: #714670;
+  --paper-border: #f5f2f6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: 'Roboto', Arial, sans-serif;
+  font-weight: 700;
+  font-size: 13.4px;
+  line-height: 16px;
+  text-transform: uppercase;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 3px;
+}
+
+/* 1. Canvas */
+.ombry-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.ombry-canvas:focus-visible {
+  outline: none;
+}
+
+.ombry-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* 2. Print numbers layer */
+.ombry-numbers {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ombry-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.ombry-num.is-active {
+  color: var(--ink);
+}
+
+/* 3. Project section */
+.ombry-project {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+
+.ombry-project .ombry-line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.ombry-project .ombry-line-inner {
+  display: block;
+  transform: translateY(105%);
+  will-change: transform;
+}
+
+.ombry-project.is-words-in .ombry-line-inner {
+  transform: translateY(0%);
+  transition-property: transform;
+  transition-duration: 1s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.ombry-project.is-words-out .ombry-line-inner {
+  transform: translateY(105%);
+  transition-property: transform;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  transition-delay: 0s;
+}
+
+.ombry-project-heading {
+  position: fixed;
+  left: 56%;
+  top: 27%;
+}
+
+.ombry-project-no {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ombry-project-title {
+  color: var(--ink);
+}
+
+.ombry-project-facts {
+  position: fixed;
+  left: 56%;
+  top: 43%;
+  display: grid;
+  grid-template-columns: 148px auto;
+  column-gap: 24px;
+  row-gap: 2px;
+}
+
+.ombry-fact-label {
+  color: var(--muted);
+}
+
+.ombry-fact-value {
+  color: var(--ink);
+}
+
+.ombry-project-note {
+  position: fixed;
+  left: 56%;
+  top: 64%;
+  max-width: 340px;
+  text-transform: none;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--ink);
+}
+
+.ombry-project-note .ombry-line-inner {
+  white-space: nowrap;
+}
+
+.ombry-project-back-wrap {
+  position: fixed;
+  left: 56%;
+  bottom: 28px;
+}
+
+.ombry-project-back {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.ombry-project[inert] .ombry-project-back {
+  pointer-events: none;
+}
+
+/* 4. Thumbnail row */
+.ombry-thumbs {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  will-change: transform;
+}
+
+.ombry-thumb {
+  width: 72px;
+  height: 54px;
+  display: block;
+  flex: 0 0 auto;
+  background-repeat: no-repeat;
+  background-color: var(--muted);
+  opacity: 0.55;
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path, opacity;
+  transition: opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ombry-thumb.is-wanted {
+  opacity: 1;
+}
+
+.ombry-thumbs.is-thumbs-in .ombry-thumb {
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--thumb-delay, 0.3s),
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0s;
+}
+
+.ombry-thumbs.is-thumbs-out .ombry-thumb {
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.28s cubic-bezier(0.4, 0, 1, 1) 0s,
+    opacity 0.28s cubic-bezier(0.4, 0, 1, 1) 0s;
+}
+
+/* 5. Wordmark */
+.ombry-wordmark {
+  position: fixed;
+  left: 55px;
+  top: 22px;
+  z-index: 3;
+  margin: 0;
+  font-family: 'Arvo', serif;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 30px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* 6. Controls */
+.ombry-controls {
+  position: fixed;
+  right: 56px;
+  top: 18.5px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.ombry-ctrl-btn {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+}
+
+/* 7. Caption */
+.ombry-caption {
+  position: fixed;
+  right: 54px;
+  bottom: 33px;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  pointer-events: none;
+  color: var(--ink);
+}
+
+.ombry-caption-counter {
+  word-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ombry-caption-mask {
+  overflow: hidden;
+  max-width: 34vw;
+  display: block;
+}
+
+.ombry-caption-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(0%);
+  will-change: transform;
+}
+
+.ombry-caption-title.is-rising {
+  animation: ombry-title-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ombry-title-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+/* 8. Hidden file input */
+.ombry-file-input {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 9. Fallback paragraph */
+.ombry-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  margin: 0;
+  text-transform: none;
+  color: var(--ink);
+  background: var(--page);
+}
+
+.ombry-fallback[hidden] {
+  display: none;
+}
+
+/* =====================================================================
+   Section 19: Responsive layouts — applied in exact order (later wins)
+   ===================================================================== */
+
+/* Rule 1: Aspect >= 21/20 and width <= 1100 */
+@media (min-aspect-ratio: 21/20) and (max-width: 1100px) {
+  html,
+  body,
+  #root {
+    font-size: 12.5px;
+  }
+
+  .ombry-wordmark {
+    left: 28px;
+  }
+
+  .ombry-controls {
+    right: 28px;
+    gap: 24px;
+  }
+
+  .ombry-caption {
+    right: 28px;
+    gap: 16px;
+  }
+
+  .ombry-project-heading,
+  .ombry-project-facts,
+  .ombry-project-note,
+  .ombry-project-back-wrap {
+    left: 53%;
+  }
+
+  .ombry-project-facts {
+    grid-template-columns: 84px auto;
+    column-gap: 16px;
+  }
+
+  .ombry-thumbs {
+    gap: 12px;
+  }
+
+  .ombry-thumb {
+    width: 72px;
+    height: 54px;
+  }
+}
+
+/* Rule 2: Width >= 2100 and aspect >= 21/20 */
+@media (min-width: 2100px) and (min-aspect-ratio: 21/20) {
+  html,
+  body,
+  #root {
+    font-size: max(17px, 0.8vw);
+    line-height: 1.22;
+  }
+
+  .ombry-wordmark {
+    left: 3.2vw;
+    top: 2.1vw;
+    font-size: 1.6vw;
+    line-height: 1.2;
+  }
+
+  .ombry-controls {
+    right: 3.2vw;
+    top: 2.2vw;
+    gap: 2.2vw;
+  }
+
+  .ombry-caption {
+    right: 3.2vw;
+    bottom: 2.3vw;
+    gap: 1.4vw;
+  }
+
+  .ombry-project-facts {
+    grid-template-columns: 9vw auto;
+  }
+
+  .ombry-project-note {
+    max-width: 24vw;
+    line-height: 1.35;
+  }
+
+  .ombry-project-back-wrap {
+    bottom: 2.1vw;
+  }
+
+  .ombry-project-back {
+    height: auto;
+    min-height: 24px;
+  }
+
+  .ombry-thumbs {
+    gap: 18px;
+  }
+
+  .ombry-thumb {
+    width: 120px;
+    height: 90px;
+  }
+}
+
+/* Rule 3: Aspect >= 21/20 and (height <= 520 or width <= 860) */
+@media (min-aspect-ratio: 21/20) and (max-height: 520px),
+       (min-aspect-ratio: 21/20) and (max-width: 860px) {
+  html,
+  body,
+  #root {
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+
+  .ombry-wordmark {
+    left: 20px;
+    top: 10px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .ombry-controls {
+    right: 20px;
+    top: 13px;
+    gap: 18px;
+  }
+
+  .ombry-caption {
+    right: 20px;
+    bottom: 14px;
+    gap: 12px;
+  }
+
+  .ombry-project-col {
+    position: fixed;
+    left: 47%;
+    right: 16px;
+    top: 60px;
+    bottom: 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .ombry-project-heading,
+  .ombry-project-facts,
+  .ombry-project-note {
+    position: static;
+    left: auto;
+    top: auto;
+    max-width: none;
+  }
+
+  .ombry-project-facts {
+    grid-template-columns: 62px auto;
+    column-gap: 12px;
+    row-gap: 0;
+  }
+
+  .ombry-project-note {
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .ombry-project-back-wrap {
+    left: 47%;
+    bottom: 10px;
+  }
+
+  .ombry-thumbs {
+    gap: 6px;
+  }
+
+  .ombry-thumb {
+    width: 48px;
+    height: 36px;
+  }
+}
+
+/* Rule 4: Aspect <= 21/20 */
+@media (max-aspect-ratio: 21/20) {
+  html,
+  body,
+  #root {
+    font-size: 12.5px;
+  }
+
+  .ombry-wordmark {
+    left: 24px;
+    top: 18px;
+  }
+
+  .ombry-controls {
+    right: 24px;
+    top: 21px;
+    gap: 24px;
+  }
+
+  .ombry-caption {
+    right: 24px;
+    bottom: 24px;
+    gap: 16px;
+  }
+
+  .ombry-project-col {
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    top: auto;
+    bottom: 68px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ombry-project-heading,
+  .ombry-project-facts,
+  .ombry-project-note {
+    position: static;
+    left: auto;
+    top: auto;
+    max-width: none;
+  }
+
+  .ombry-project-facts {
+    grid-template-columns: 92px auto;
+    column-gap: 16px;
+    row-gap: 0;
+  }
+
+  .ombry-project-back-wrap {
+    left: 24px;
+    bottom: 20px;
+  }
+
+  .ombry-thumbs {
+    gap: 8px;
+  }
+
+  .ombry-thumb {
+    width: 60px;
+    height: 45px;
+  }
+}
+
+/* Rule 5: Aspect <= 21/20 and width <= 560 */
+@media (max-aspect-ratio: 21/20) and (max-width: 560px) {
+  html,
+  body,
+  #root {
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+
+  .ombry-wordmark {
+    left: 16px;
+    top: 12px;
+    font-size: 22px;
+    line-height: 26px;
+  }
+
+  .ombry-controls {
+    left: 16px;
+    right: 16px;
+    top: 46px;
+    gap: 20px;
+    justify-content: flex-start;
+  }
+
+  .ombry-caption {
+    right: 16px;
+    bottom: 16px;
+    gap: 10px;
+  }
+
+  .ombry-project-col {
+    left: 16px;
+    right: 16px;
+    bottom: 56px;
+    gap: 12px;
+  }
+
+  .ombry-project-facts {
+    grid-template-columns: 70px auto;
+    column-gap: 12px;
+  }
+
+  .ombry-project-note {
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .ombry-project-back-wrap {
+    left: 16px;
+    bottom: 12px;
+  }
+
+  .ombry-thumbs {
+    gap: 7px;
+  }
+
+  .ombry-thumb {
+    width: 52px;
+    height: 39px;
+  }
+}
+
+/* Rule 6: Width <= 400, project open */
+@media (max-width: 400px) {
+  :root[data-project-open="true"] .ombry-caption-mask {
+    display: none;
+  }
+}
+
+/* Section 20: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}
